@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* ── Editorial monochrome theme ────────────────────────────────────
+   Near-black ink + warm bone white. No saturated accent  the photos
+   carry the colour. Token names kept (carbon/ash/accent) so utilities
+   stay stable; only their values changed.
+
+     carbon-*  → ink / warm-black surfaces
+     ash-*     → warm greys → bone (text)
+     accent    → bone white (primary actions, highlights) */
+@theme {
+  --color-carbon-950: #0a0a0a; /* page  ink */
+  --color-carbon-900: #0f0f0e;
+  --color-carbon-850: #151412; /* raised surfaces */
+  --color-carbon-800: #1d1b18; /* hairline borders */
+  --color-carbon-700: #2a2823;
+  --color-carbon-600: #3a3832;
+
+  --color-ash-400: #8a8780; /* warm grey  muted */
+  --color-ash-300: #b6b1a6;
+  --color-ash-200: #f4f1ea; /* bone  primary text */
+
+  --color-accent: #f4f1ea; /* bone white */
+  --color-accent-soft: #ffffff;
+
+  /* --font-inter / --font-space-grotesk are injected by next/font (layout.tsx). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+}
+
+/* Headings use the display face; large sizes get tighter tracking. */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-carbon-950);
+  color: var(--color-ash-200);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Neutral vignette for the hero  no colour cast. */
+.bg-carbon-radial {
+  background:
+    radial-gradient(70% 55% at 50% -5%, rgba(244, 241, 234, 0.06), transparent 70%),
+    var(--color-carbon-950);
+}
+
+/* Fine film grain overlay  adds tactile quality on dark surfaces. */
+.bg-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Editorial eyebrow / label: uppercase, wide tracking, warm grey. */
+.label {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--color-ash-400);
+}
+
+/* Hairline rule. */
+.rule {
+  height: 1px;
+  background: var(--color-carbon-800);
+}
+
+::selection {
+  background: var(--color-ash-200);
+  color: var(--color-carbon-950);
+}
+
+/* ── Motion (subtle, CSS-only) ─────────────────────────────────── */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ── Slider helpers ────────────────────────────────────────────── */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── 3D coverflow (hero) ───────────────────────────────────────── */
+.coverflow-stage {
+  perspective: 1600px;
+  transform-style: preserve-3d;
+}
+
+.coverflow-card {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.8s ease,
+    filter 0.8s ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Glass sheen overlay  subtle, editorial restraint. */
+.glass-sheen {
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.02) 30%,
+    transparent 60%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coverflow-card {
+    transition: none;
+  }
+}
+
+/* ── 3D parallax hero background ───────────────────────────────── */
+.parallax-layer {
+  position: absolute;
+  inset: -8%;
+  will-change: transform;
+}
+
+/* Drifting fog band. */
+@keyframes fog-drift {
+  0% {
+    transform: translateX(-6%) translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(6%) translateY(-2%);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(-6%) translateY(0);
+    opacity: 0.55;
+  }
+}
+
+.fog-band {
+  position: absolute;
+  inset: -20% -20% auto -20%;
+  height: 75%;
+  background: radial-gradient(
+    60% 80% at 50% 40%,
+    rgba(244, 241, 234, 0.18),
+    rgba(244, 241, 234, 0.06) 45%,
+    transparent 75%
+  );
+  filter: blur(18px);
+  animation: fog-drift 22s ease-in-out infinite;
+}
+
+.fog-band.fog-2 {
+  inset: auto -20% -10% -20%;
+  height: 60%;
+  animation-duration: 30s;
+  animation-direction: reverse;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fog-band {
+    animation: none;
+  }
+}
